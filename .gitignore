@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+*.local
+.env
+.env.*
+!.env.example
+
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts

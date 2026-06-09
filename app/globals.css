@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f6f5f1;
+  --color-surface: #ffffff;
+  --color-ink: #1a1710;
+  --color-ink-soft: #5b5346;
+  --color-ink-faint: #978d79;
+  --color-danfo: #f7b500;
+  --color-danfo-deep: #c98800;
+  --color-line: #e6e2d7;
+
+  --font-display: "Hanken Grotesk", system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", system-ui, sans-serif;
+
+  --radius: 0.85rem;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background-color: var(--color-danfo);
+    color: var(--color-ink);
+  }
+}
