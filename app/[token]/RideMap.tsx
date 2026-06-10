@@ -5,11 +5,17 @@ import { MapContainer, TileLayer, CircleMarker, useMap } from "react-leaflet"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 
-// keep the dot a quarter of the way down the screen, so the bottom info card never sits on top of it
+// on mobile, keep the dot a quarter of the way down so the bottom info card never sits on top of it.
+// on desktop the card is small relative to the screen, so we just center normally.
 function Recenter({ lat, lng }: { lat: number; lng: number }) {
   const map = useMap()
   useEffect(() => {
     const zoom = map.getZoom() ?? 16
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768
+    if (!isMobile) {
+      map.setView([lat, lng], zoom, { animate: true })
+      return
+    }
     const size = map.getSize()
     const point = map.project([lat, lng], zoom)
     const target = map.unproject(L.point(point.x, point.y + size.y * 0.25), zoom)

@@ -70,7 +70,9 @@ export function LiveView({ token }: { token: string }) {
 
   return (
     <main className="relative h-[100dvh] w-full overflow-hidden">
-      {position && !notFound ? <RideMap lat={position.lat} lng={position.lng} /> : <div className="h-full w-full bg-paper" />}
+      <div className="absolute inset-0 z-0">
+        {position && !notFound ? <RideMap lat={position.lat} lng={position.lng} /> : <div className="h-full w-full bg-paper" />}
+      </div>
 
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 p-4">
         <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-between rounded-[var(--radius)] border border-line bg-surface/90 px-4 py-3 shadow-sm backdrop-blur-md">
