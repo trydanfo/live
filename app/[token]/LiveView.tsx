@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query"
 const RideMap = dynamic(() => import("./RideMap").then((module) => module.RideMap), { ssr: false })
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080"
+const appBase = process.env.NEXT_PUBLIC_APP_BASE_URL ?? "https://app.danfo.ng"
 
 type TripInfo = {
   live: boolean
@@ -104,7 +105,15 @@ export function LiveView({ token }: { token: string }) {
                   {info.data.rider ? `${info.data.rider} is on the move` : "Someone’s on the move"}
                 </p>
                 <p className="truncate text-xs text-ink-faint">
-                  riding danfo {info.data.code} · {info.data.plate}
+                  riding danfo {info.data.code} ·{" "}
+                  <a
+                    href={`${appBase}/v/${info.data.code}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-ink-soft underline decoration-line underline-offset-2 transition-colors hover:text-danfo-deep"
+                  >
+                    {info.data.plate}
+                  </a>
                 </p>
               </div>
               <div className="shrink-0 text-right">
