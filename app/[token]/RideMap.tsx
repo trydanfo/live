@@ -20,7 +20,7 @@ function Recenter({ lat, lng }: { lat: number; lng: number }) {
 
 export function RideMap({ lat, lng }: { lat: number; lng: number }) {
   return (
-    <MapContainer center={[lat, lng]} zoom={16} zoomControl={false} className="h-full w-full">
+    <MapContainer center={[lat, lng]} zoom={16} zoomControl={false} className="relative z-0 h-full w-full">
       <TileLayer
         attribution="&copy; OpenStreetMap contributors"
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
