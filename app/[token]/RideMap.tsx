@@ -2,12 +2,18 @@
 
 import { useEffect } from "react"
 import { MapContainer, TileLayer, CircleMarker, useMap } from "react-leaflet"
+import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 
+// keep the dot a quarter of the way down the screen, so the bottom info card never sits on top of it
 function Recenter({ lat, lng }: { lat: number; lng: number }) {
   const map = useMap()
   useEffect(() => {
-    map.setView([lat, lng], map.getZoom() ?? 16, { animate: true })
+    const zoom = map.getZoom() ?? 16
+    const size = map.getSize()
+    const point = map.project([lat, lng], zoom)
+    const target = map.unproject(L.point(point.x, point.y + size.y * 0.25), zoom)
+    map.setView(target, zoom, { animate: true })
   }, [lat, lng, map])
   return null
 }

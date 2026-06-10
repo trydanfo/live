@@ -8,8 +8,29 @@ const RideMap = dynamic(() => import("./RideMap").then((module) => module.RideMa
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080"
 
-type TripInfo = { live: boolean; plate: string; code: string; startedAt: string }
+type TripInfo = {
+  live: boolean
+  plate: string
+  code: string
+  startedAt: string
+  rider: string
+  riderAvatar: string
+}
 type Position = { lat: number; lng: number }
+
+function useElapsed(startedAt: string | undefined) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  if (!startedAt) return null
+  const seconds = Math.max(0, Math.floor((now - new Date(startedAt).getTime()) / 1000))
+  const minutes = Math.floor(seconds / 60)
+  const hours = Math.floor(minutes / 60)
+  if (hours > 0) return `${hours}h ${minutes % 60}m`
+  return `${minutes}m ${seconds % 60}s`
+}
 
 export function LiveView({ token }: { token: string }) {
   const [position, setPosition] = useState<Position | null>(null)
@@ -45,6 +66,7 @@ export function LiveView({ token }: { token: string }) {
   }, [info.isSuccess, token])
 
   const notFound = info.isError
+  const elapsed = useElapsed(info.data?.startedAt)
 
   return (
     <main className="relative h-[100dvh] w-full overflow-hidden">
@@ -70,6 +92,30 @@ export function LiveView({ token }: { token: string }) {
         </div>
       </header>
 
+      {info.data && !notFound && !ended && (
+        <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-4">
+          <div className="pointer-events-auto mx-auto max-w-md rounded-[var(--radius)] border border-line bg-surface/90 px-4 py-3.5 shadow-lg backdrop-blur-md">
+            <div className="flex items-center gap-3">
+              <RiderAvatar name={info.data.rider} src={info.data.riderAvatar} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-ink">
+                  {info.data.rider ? `${info.data.rider} is on the move` : "Someone’s on the move"}
+                </p>
+                <p className="truncate text-xs text-ink-faint">
+                  riding danfo {info.data.code} · {info.data.plate}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="font-display text-base font-extrabold tabular-nums tracking-tight text-ink">
+                  {elapsed ?? "—"}
+                </p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink-faint">elapsed</p>
+              </div>
+            </div>
+          </div>
+        </footer>
+      )}
+
       {notFound && <CenterCard title="Link not active" body="This live ride link isn’t active anymore." />}
       {!notFound && ended && (
         <CenterCard title="Ride ended" body="This danfo ride has ended. Thanks for following along." />
@@ -78,6 +124,28 @@ export function LiveView({ token }: { token: string }) {
         <CenterCard title="Connecting…" body="Waiting for the bus to send its location." muted />
       )}
     </main>
+  )
+}
+
+function RiderAvatar({ name, src }: { name: string; src: string }) {
+  const [failed, setFailed] = useState(false)
+  const initial = (name || "?").trim().charAt(0).toUpperCase()
+  if (src && !failed) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return (
+      <img
+        src={src}
+        alt={name || "rider"}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="h-10 w-10 shrink-0 rounded-full border border-line object-cover"
+      />
+    )
+  }
+  return (
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-danfo/15 font-display text-sm font-extrabold text-danfo-deep">
+      {initial}
+    </div>
   )
 }
 
